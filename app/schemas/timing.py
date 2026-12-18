@@ -3,7 +3,6 @@ app/schemas/timing.py
 
 Pydantic schemas for the context-aware nutrition and hydration timing engine.
 Component: Environmental Quality & Nutrition Timing Optimizer (TEQS)
-Student ID: IT23166660
 """
 
 from enum import Enum

@@ -3,7 +3,6 @@ app/services/timing_service.py
 
 Context-aware nutrition and hydration timing engine service.
 Component: Environmental Quality & Nutrition Timing Optimizer (TEQS)
-Student ID: IT23166660
 
 Generates qualitative, explainable educational timing guidance for pre-workout,
 during-workout, and post-workout phases based on contextual workout, environmental,

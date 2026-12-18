@@ -2,7 +2,6 @@
 app/api/v1/endpoints/rpe.py
 
 API route for Session RPE prediction using synthetic development model.
-Student ID: IT23166660
 """
 
 from fastapi import APIRouter, status

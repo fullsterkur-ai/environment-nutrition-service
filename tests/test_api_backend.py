@@ -2,7 +2,7 @@
 tests/test_api_backend.py
 
 Automated Backend Verification Suite for TEQS & RPE Prediction API.
-Student ID: IT23166660 - FullStrength.ai TEQS Component.
+FullStrength.ai TEQS Component.
 
 Covers:
 1. Health endpoint response and metadata.

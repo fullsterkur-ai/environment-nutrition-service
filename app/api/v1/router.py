@@ -2,7 +2,6 @@
 app/api/v1/router.py
 
 Aggregation router for API v1 endpoints.
-Student ID: IT23166660
 """
 
 from fastapi import APIRouter

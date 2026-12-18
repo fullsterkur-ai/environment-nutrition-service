@@ -2,7 +2,6 @@
 app/core/config.py
 
 Application Configuration for FullStrength.ai TEQS Service.
-Student ID: IT23166660
 """
 
 import os
@@ -47,7 +46,7 @@ class Settings(BaseModel):
         default_factory=lambda: os.getenv("OPENWEATHER_API_KEY", "")
     )
     OPENWEATHER_BASE_URL: str = "https://api.openweathermap.org"
-    OPENWEATHER_GEO_URL: str = "http://api.openweathermap.org/geo/1.0/direct"
+    OPENWEATHER_GEO_URL: str = "https://api.openweathermap.org/geo/1.0/direct"
     WEATHER_CACHE_TTL_SECONDS: int = 600  # 10 minutes TTL
     WEATHER_REQUEST_TIMEOUT_SECONDS: float = 10.0
 

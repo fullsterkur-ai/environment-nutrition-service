@@ -2,7 +2,6 @@
 app/services/rpe_service.py
 
 RPE inference service loading and evaluating the synthetic development model pipeline.
-Student ID: IT23166660
 """
 
 import hashlib

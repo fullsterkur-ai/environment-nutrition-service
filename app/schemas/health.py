@@ -2,7 +2,6 @@
 app/schemas/health.py
 
 Health check schemas.
-Student ID: IT23166660
 """
 
 from typing import Optional

@@ -1,12 +1,12 @@
 """
 app/services/teqs_service.py
 
-TEQS scoring service reusing the baseline calculation scaffold from ml/teqs_baseline.py.
-Student ID: IT23166660
+TEQS scoring service reusing the baseline calculation scaffold in teqs_baseline.py.
 """
 
+import math
 from typing import List
-from ml.teqs_baseline import TEQSInputs, calculate_development_teqs
+from app.services.teqs_baseline import TEQSInputs, calculate_development_teqs
 from app.schemas.teqs import (
     TEQSRequest,
     TEQSResponse,
@@ -24,8 +24,13 @@ class TEQSService:
     ) -> List[str]:
         explanations: List[str] = []
 
+        # Readings arrive as floats, so compare against the baselines with a
+        # tolerance rather than for exact equality.
+        def at_baseline(value: float, baseline: float) -> bool:
+            return math.isclose(value, baseline, abs_tol=0.05)
+
         # Temperature explanation
-        if req.temperature_c == 27.0:
+        if at_baseline(req.temperature_c, 27.0):
             explanations.append("Temperature is optimal at 27.0°C (thermal neutrality score: 100.0/100).")
         else:
             explanations.append(
@@ -34,7 +39,7 @@ class TEQSService:
             )
 
         # Humidity explanation
-        if req.humidity_pct == 60.0:
+        if at_baseline(req.humidity_pct, 60.0):
             explanations.append("Relative humidity is optimal at 60.0% (sub-score: 100.0/100).")
         else:
             explanations.append(

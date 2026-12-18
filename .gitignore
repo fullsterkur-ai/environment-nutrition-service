@@ -3,12 +3,10 @@ venv/
 __pycache__/
 *.pyc
 .env
-.ipynb_checkpoints/
-artifacts/*.joblib
-# PP1 / experiment model binaries (regenerate with `python -m ml.pp1_optimize`)
-artifacts/**/*.joblib
-# Real PMData-derived, per-session participant-level predictions (private; regenerate locally)
-artifacts/pp1_model_optimization/real_pmdata/pmdata_lopo_oof_predictions.csv
-artifacts/**/*_oof_predictions.csv
 .pytest_cache/
+.pytest_tmp/
 .vscode/
+# Model binaries are produced by the research workspace
+# (fullsterkur-ai/playground → environment-nutrition/), not committed here.
+artifacts/*.joblib
+artifacts/**/*.joblib

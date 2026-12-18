@@ -2,7 +2,6 @@
 app/api/v1/endpoints/teqs.py
 
 API route for TEQS evaluation.
-Student ID: IT23166660
 """
 
 from fastapi import APIRouter, status

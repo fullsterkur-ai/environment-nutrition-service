@@ -3,7 +3,6 @@ app/api/v1/endpoints/timing.py
 
 API route for the context-aware nutrition and hydration timing engine.
 Component: Environmental Quality & Nutrition Timing Optimizer (TEQS)
-Student ID: IT23166660
 """
 
 from fastapi import APIRouter, status

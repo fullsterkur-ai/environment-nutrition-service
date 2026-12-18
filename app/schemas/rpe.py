@@ -2,7 +2,6 @@
 app/schemas/rpe.py
 
 Pydantic schemas for session RPE prediction.
-Student ID: IT23166660
 """
 
 from pydantic import BaseModel, Field

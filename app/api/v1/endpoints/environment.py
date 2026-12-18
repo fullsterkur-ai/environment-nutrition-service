@@ -2,7 +2,6 @@
 app/api/v1/endpoints/environment.py
 
 API route for real-time environmental data integration via OpenWeather API.
-Student ID: IT23166660
 """
 
 from typing import Optional

@@ -2,7 +2,6 @@
 app/schemas/environment.py
 
 Pydantic schemas for real-time environmental data integration via OpenWeather API.
-Student ID: IT23166660
 """
 
 from typing import Optional

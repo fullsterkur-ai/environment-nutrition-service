@@ -3,7 +3,6 @@ app/main.py
 
 Main FastAPI Application Entrypoint.
 Component: Environmental Quality & Nutrition Timing Optimizer (TEQS)
-Student ID: IT23166660
 """
 
 from fastapi import FastAPI, status

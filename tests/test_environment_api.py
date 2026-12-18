@@ -3,7 +3,7 @@
 tests/test_environment_api.py
 
 Automated Test Suite for Real-Time Environmental Data Integration (OpenWeather API).
-Student ID: IT23166660 - FullStrength.ai TEQS Component.
+FullStrength.ai TEQS Component.
 
 Covers:
 1. Successful weather lookup with temperature, humidity, AQI, and PM2.5 parsing.

@@ -2,7 +2,7 @@
 app/services/weather_service.py
 
 Asynchronous OpenWeather API service with in-memory caching and graceful error handling.
-Student ID: IT23166660 - FullStrength.ai TEQS Component.
+FullStrength.ai TEQS Component.
 """
 
 from datetime import datetime, timezone, timedelta

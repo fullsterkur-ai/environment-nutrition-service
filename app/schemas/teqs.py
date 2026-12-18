@@ -2,7 +2,6 @@
 app/schemas/teqs.py
 
 Pydantic schemas for TEQS baseline evaluation.
-Student ID: IT23166660
 """
 
 from typing import List, Dict

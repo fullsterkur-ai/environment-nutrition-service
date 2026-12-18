@@ -3,7 +3,6 @@ tests/test_timing_api.py
 
 Automated Test Suite for Context-Aware Nutrition and Hydration Timing Engine.
 Component: Environmental Quality & Nutrition Timing Optimizer (TEQS)
-Student ID: IT23166660
 
 Covers:
 1. Valid timing requests with full pre/during/post guidance generation.

@@ -3,7 +3,6 @@ app/core/timing_rules.py
 
 Rule definitions and scientific rationales for the context-aware nutrition and hydration timing engine.
 Component: Environmental Quality & Nutrition Timing Optimizer (TEQS)
-Student ID: IT23166660
 
 Note: All rules are educational prototypes derived from general sports science principles.
 They are NOT medical prescriptions or validated clinical algorithms.
