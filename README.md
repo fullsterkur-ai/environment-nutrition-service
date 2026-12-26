@@ -20,7 +20,7 @@
 <img src="https://img.shields.io/badge/License-Research_Only-success?style=flat-square" alt="License"/>
 </p>
 
-<kbd>🌿 branch: <b>main</b></kbd>  &nbsp; <kbd>🎓 IT23166660</kbd>  &nbsp; <kbd>🤖 FastAPI + ML</kbd>
+<kbd>🌿 branch: <b>main</b></kbd>  &nbsp; <kbd>🤖 FastAPI + ML</kbd>
 
 </div>
 
