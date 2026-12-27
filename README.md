@@ -20,7 +20,7 @@
 <img src="https://img.shields.io/badge/License-Research_Only-success?style=flat-square" alt="License"/>
 </p>
 
-<kbd>🌿 branch: <b>main</b></kbd>  &nbsp; <kbd>🎓 IT23166660</kbd>  &nbsp; <kbd>🤖 FastAPI + ML</kbd>
+<kbd>🌿 branch: <b>main</b></kbd>  &nbsp; <kbd>🤖 FastAPI + ML</kbd>
 
 </div>
 
@@ -31,19 +31,6 @@
 > 🌡️ **Environment** → 🥗 **Nutrition timing** → 💧 **Hydration windows** → 🧠 **RPE prediction** → 📊 **TEQS score**
 
 The **Environmental Quality & Nutrition Timing Optimizer (TEQS)** scores how ambient training conditions (temperature, humidity, air quality) combined with athlete recovery state (sleep, readiness) shape resistance-training readiness, session RPE, and nutrition / hydration timing windows.
-
-### 📈 Model Performance Visuals
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/fullsterkur-ai/environment-nutrition-service/feature/teqs-model-pipeline-v2/artifacts/pp1_model_optimization/actual_vs_predicted.png" alt="Actual vs Predicted" width="45%"/>
-  &nbsp;
-  <img src="https://raw.githubusercontent.com/fullsterkur-ai/environment-nutrition-service/feature/teqs-model-pipeline-v2/artifacts/pp1_model_optimization/feature_importance.png" alt="Feature Importance" width="45%"/>
-</p>
-<p align="center">
-  <img src="https://raw.githubusercontent.com/fullsterkur-ai/environment-nutrition-service/feature/teqs-model-pipeline-v2/artifacts/pp1_model_optimization/learning_curve.png" alt="Learning Curve" width="45%"/>
-  &nbsp;
-  <img src="https://raw.githubusercontent.com/fullsterkur-ai/environment-nutrition-service/feature/teqs-model-pipeline-v2/artifacts/pp1_model_optimization/model_comparison.png" alt="Model Comparison" width="45%"/>
-</p>
 
 ### 🧭 Quick Start
 
@@ -64,7 +51,7 @@ Then open 👉 `http://127.0.0.1:8000/docs`
 | 📊 **TEQS score** | Six sub-scores → single training-environment index |
 | 🧠 **RPE prediction** | sklearn pipeline on 5,000-session synthetic dataset |
 | 💧 **Timing engine** | Rule-based nutrition / hydration windows |
-| 📈 **Dashboard** | Streamlit view for the model artifacts |
+| 🔌 **BFF integration** | JSON contract consumed by the Fullsterkur BFF |
 
 <!-- FS-COLOR-HEADER-END -->
 
@@ -128,21 +115,17 @@ Then open 👉 `http://127.0.0.1:8000/docs`
    pip install -r requirements.txt
    ```
 
-### Training the Model
+### Model artifacts
 
-```
-python train_models.py --csv data/TEQS_Synthetic_5000_Development_Dataset.csv --outdir artifacts
-```
+The service only *loads* a model; it does not train one. Put the trained
+artifact at `artifacts/best_rpe_model.joblib` (set `RPE_MODEL_VARIANT` to
+choose a variant). Without the artifact the RPE endpoint answers `503` instead
+of inventing a prediction.
 
-With Random Forest tuning:
-
-```
-python train_models.py --csv data/TEQS_Synthetic_5000_Development_Dataset.csv --outdir artifacts --tune
-```
-
-Outputs are written to `artifacts/`: `best_rpe_model.joblib`, `best_completion_model.joblib`, `model_summary.json`, `rpe_feature_importance.csv`, and the train/test participant lists.
-
-See [README_MODEL_PIPELINE.md](README_MODEL_PIPELINE.md) for the research methodology, leakage rules, and model strategy behind this pipeline.
+Training code, datasets, experiment outputs and the research dashboard live in
+[fullsterkur-ai/playground](https://github.com/fullsterkur-ai/playground) under
+`environment-nutrition/` — regenerate the artifact there with
+`python -m ml.pp1_optimize`.
 
 ---
 
@@ -150,9 +133,9 @@ See [README_MODEL_PIPELINE.md](README_MODEL_PIPELINE.md) for the research method
 
 ```
 environment-nutrition-service/
-├── artifacts/   # Trained models and training outputs
-├── data/        # Datasets
-├── ml/          # Model training code
+├── app/         # FastAPI service: routes, schemas, services, config
+├── artifacts/   # Model artifact + the metrics the API reports
+├── tests/       # Service tests
 └── requirements.txt
 ```
 

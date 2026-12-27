@@ -3,5 +3,10 @@ venv/
 __pycache__/
 *.pyc
 .env
-.ipynb_checkpoints/
+.pytest_cache/
+.pytest_tmp/
+.vscode/
+# Model binaries are produced by the research workspace
+# (fullsterkur-ai/playground → environment-nutrition/), not committed here.
 artifacts/*.joblib
+artifacts/**/*.joblib
