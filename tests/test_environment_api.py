@@ -1,4 +1,3 @@
-
 """
 tests/test_environment_api.py
 
@@ -11,9 +10,9 @@ Covers:
 3. Missing API key returning HTTP 503.
 4. Invalid/unknown city returning HTTP 404.
 5. Network / API timeout returning HTTP 504.
-6. Graceful handling of missing air pollution data (returns weather with None AQI).
+6. Graceful handling of missing air pollution data (returns weather with None AQI and UNAVAILABLE_UNCERTAIN status).
 7. In-memory caching with 10-minute TTL and cache indicator flags.
-8. Preservation of indoor vs outdoor disclaimers and AQI scale compatibility notices.
+8. Preservation of indoor vs outdoor disclaimers and explicit distinction between OpenWeather 1-5 AQI, instantaneous PM2.5, and 24-hour US EPA AQI (0-500).
 """
 
 import unittest
@@ -55,7 +54,7 @@ class TestEnvironmentAPI(unittest.TestCase):
 
     @patch("httpx.AsyncClient.get", new_callable=AsyncMock)
     def test_successful_weather_and_aqi_lookup(self, mock_get):
-        """Verify successful retrieval and parsing of weather and air pollution data."""
+        """Verify successful retrieval and parsing of weather and air pollution data with explicit scale labels."""
 
         async def side_effect(url, *args, **kwargs):
             url_str = str(url)
@@ -105,7 +104,17 @@ class TestEnvironmentAPI(unittest.TestCase):
         self.assertEqual(data["humidity_pct"], 78.0)
         self.assertEqual(data["openweather_aqi_category"], 2)
         self.assertEqual(data["openweather_aqi_label"], "Fair")
+        self.assertEqual(data["openweather_aqi_scale"], "OPENWEATHER_CATEGORICAL_1_5")
         self.assertEqual(data["pm2_5_ug_m3"], 14.8)
+        self.assertEqual(data["pm2_5_concentration_unit"], "ug/m3")
+        self.assertEqual(data["pm2_5_averaging_period"], "INSTANTANEOUS_MODEL_ESTIMATE")
+        self.assertIn("not official daily US EPA AQI", data["pm2_5_presentation_label"])
+        self.assertIsNone(data["us_epa_aqi_0_500"])
+        self.assertEqual(
+            data["us_epa_aqi_scale"],
+            "US_EPA_AQI_0_500_NOT_COMPUTED_FROM_INSTANTANEOUS_PM25",
+        )
+        self.assertEqual(data["air_quality_availability"], "AVAILABLE")
         self.assertEqual(data["weather_description"], "scattered clouds")
         self.assertEqual(data["source"], "OPENWEATHER")
         self.assertEqual(data["environment_type"], "OUTDOOR_ESTIMATE")
@@ -171,7 +180,7 @@ class TestEnvironmentAPI(unittest.TestCase):
 
     @patch("httpx.AsyncClient.get", new_callable=AsyncMock)
     def test_missing_air_pollution_handled_gracefully(self, mock_get):
-        """Verify weather still succeeds even if air pollution endpoint fails (AQI fields become None)."""
+        """Verify weather still succeeds even if air pollution endpoint fails (AQI fields become None and availability is UNAVAILABLE_UNCERTAIN)."""
 
         async def side_effect(url, *args, **kwargs):
             url_str = str(url)
@@ -195,6 +204,8 @@ class TestEnvironmentAPI(unittest.TestCase):
         self.assertIsNone(data["openweather_aqi_category"])
         self.assertIsNone(data["openweather_aqi_label"])
         self.assertIsNone(data["pm2_5_ug_m3"])
+        self.assertEqual(data["air_quality_availability"], "UNAVAILABLE_UNCERTAIN")
+        self.assertIn("unavailable", data["pm2_5_presentation_label"].lower())
 
     def test_openweather_aqi_categories_mapping(self):
         """Verify the 1-5 categorical scale dictionary mapping."""

@@ -9,7 +9,7 @@ They are NOT medical prescriptions or validated clinical algorithms.
 """
 
 from dataclasses import dataclass
-from typing import List, Dict
+from typing import Dict
 
 
 @dataclass(frozen=True)
@@ -25,81 +25,97 @@ TIMING_RULES: Dict[str, TimingRuleMetadata] = {
         rule_id="RULE_ENV_HEAT_HUMIDITY",
         name="Elevated Thermal Strain Consideration",
         rationale=(
-            "Ambient temperature exceeding 28°C or relative humidity exceeding 70% in non-AC or outdoor environments "
-            "impairs evaporative sweat cooling, increasing thermal strain and fluid loss. Keeping fluids readily accessible "
-            "and drinking according to thirst/comfort is emphasized."
+            "Provisional engineering heuristic: when measured or manually reported ambient temperature is ≥ 28°C "
+            "in non-AC indoor, semi-outdoor, or outdoor environments, thermal strain and sweat losses increase "
+            "(and relative humidity ≥ 70% further impairs evaporative sweat cooling). High humidity alone in cool "
+            "conditions does not trigger heat guidance, and the 28°C cutoff is an unvalidated heuristic pending expert review."
         ),
     ),
     "RULE_ENV_INDOOR_AC": TimingRuleMetadata(
         rule_id="RULE_ENV_INDOOR_AC",
         name="Climate-Controlled Environment Consideration",
         rationale=(
-            "Indoor air conditioning mitigates external heat stress. While thermal sensation is comfortable, "
-            "respiratory and baseline fluid losses still occur; standard fluid availability remains recommended."
+            "Indoor air conditioning is recorded as facility provenance context. Cooler ambient sensations may blunt "
+            "perceived thirst while respiratory and metabolic fluid losses continue; however, air conditioning is not "
+            "assumed to guarantee a cool or safe gym without direct indoor temperature and humidity measurement."
         ),
     ),
     "RULE_ENV_OUTDOOR_DISCLAIMER": TimingRuleMetadata(
         rule_id="RULE_ENV_OUTDOOR_DISCLAIMER",
-        name="Outdoor Atmospheric Estimate Notice",
+        name="Outdoor Atmospheric Estimate & Exposure Notice",
         rationale=(
-            "Outdoor weather observations represent regional atmospheric estimates and do not reflect "
-            "indoor gym microclimates. Environmental factors are interpreted as general situational context."
+            "Outdoor weather observations from OpenWeather represent regional atmospheric estimates and do not measure "
+            "indoor gym microclimates. For outdoor or semi-outdoor sessions, local sun, radiant heat, and airflow "
+            "may also diverge from regional station estimates."
         ),
     ),
     "RULE_DURATION_SHORT": TimingRuleMetadata(
         rule_id="RULE_DURATION_SHORT",
-        name="Brief Session Energy Demand",
+        name="Brief Session Carbohydrate Demand",
         rationale=(
-            "Workouts under 45 minutes rely primarily on resting endogenous glycogen stores. Plain water availability "
-            "is typically sufficient without requiring intra-session carbohydrate ingestion."
+            "Engineering heuristic for brief moderate-intensity sessions (≤ 45 minutes, intensity < 8/10): resting "
+            "endogenous glycogen stores are typically sufficient without intra-workout carbohydrate fueling, while "
+            "fluid intake remains guided by thirst and ambient thermal exposure."
         ),
     ),
     "RULE_DURATION_EXTENDED": TimingRuleMetadata(
         rule_id="RULE_DURATION_EXTENDED",
         name="Extended Session Glycogen and Fluid Demand",
         rationale=(
-            "Sessions exceeding 75 minutes substantially deplete muscular and liver glycogen and accumulate sweat loss. "
-            "Educational focus highlights access to easily digestible carbohydrates and proactive hydration pacing."
+            "Provisional extended-session heuristic (≥ 75 minutes, pending expert review for resistance training): "
+            "sessions of 75 minutes or longer can increase cumulative glycogen and fluid demand. Educational focus "
+            "highlights optional access to easily digestible carbohydrates and proactive hydration pacing."
         ),
     ),
     "RULE_INTENSITY_HIGH": TimingRuleMetadata(
         rule_id="RULE_INTENSITY_HIGH",
         name="High Intensity Glycolytic Demand",
         rationale=(
-            "Training at intensity ≥ 8/10 increases glycolytic flux, rate of perceived exertion (RPE), and metabolic heat. "
-            "Ensuring adequate pre-workout carbohydrate availability and post-workout replenishment is prioritized."
+            "Training at planned intensity ≥ 8/10 (operational engineering heuristic) increases perceived exertion "
+            "and metabolic demand. Ensuring pre-workout energy availability and post-workout carbohydrate replenishment "
+            "is emphasized."
         ),
     ),
     "RULE_MEAL_FASTED_OR_REMOTE": TimingRuleMetadata(
         rule_id="RULE_MEAL_FASTED_OR_REMOTE",
         name="Fasted or Remote Meal Energy Availability",
         rationale=(
-            "Training fasted or >4 hours after the last meal may coincide with lower circulating glucose. "
-            "A light, easily tolerated carbohydrate-rich snack 30–60 minutes prior can help support training comfort if tolerated."
+            "Training fasted or >4 hours after the last meal may coincide with lower pre-session energy availability. "
+            "An optional, easily tolerated carbohydrate-rich snack 30–60 minutes prior can help support training comfort "
+            "if well tolerated."
         ),
     ),
     "RULE_MEAL_RECENT": TimingRuleMetadata(
         rule_id="RULE_MEAL_RECENT",
         name="Recent Meal Gastric Comfort Consideration",
         rationale=(
-            "Eating a full meal <1 hour before high-intensity lifting can divert blood flow to digestion and cause gastrointestinal discomfort. "
-            "Prioritizing fluid comfort and avoiding heavy, fibrous, or high-fat foods immediately before exercise is suggested."
+            "Eating a full meal <1 hour before lifting can cause gastrointestinal fullness or reflux during abdominal bracing. "
+            "Prioritizing gastric comfort and avoiding heavy, fibrous, or high-fat foods immediately before exercise is suggested."
+        ),
+    ),
+    "RULE_RECOVERY_REDUCED": TimingRuleMetadata(
+        rule_id="RULE_RECOVERY_REDUCED",
+        name="Sub-optimal Recovery & Sleep State",
+        rationale=(
+            "Provisional recovery heuristic (sleep duration < 6h or subjective readiness ≤ 2/5, pending expert review): "
+            "reduced sleep or readiness may elevate perceived exertion. Athletes should emphasize foundational hydration "
+            "and restorative post-workout nutrition rather than relying heavily on stimulants."
         ),
     ),
     "RULE_RECOVERY_DEPRECATED": TimingRuleMetadata(
         rule_id="RULE_RECOVERY_DEPRECATED",
-        name="Sub-optimal Recovery & Sleep State",
+        name="Sub-optimal Recovery & Sleep State (Legacy Alias)",
         rationale=(
-            "Sleep duration <6h or subjective readiness ≤2/5 elevates perceived exertion. "
-            "Athletes should emphasize baseline hydration and post-workout restorative nutrition rather than relying on heavy stimulants."
+            "Legacy rule identifier retained in catalog for backward compatibility; active evaluations emit RULE_RECOVERY_REDUCED."
         ),
     ),
     "RULE_TEQS_CONSTRAINED": TimingRuleMetadata(
         rule_id="RULE_TEQS_CONSTRAINED",
         name="Exploratory TEQS Low Score Alert",
         rationale=(
-            "An exploratory TEQS score below 60/100 indicates cumulative environmental and recovery limiters. "
-            "Perceived exertion is expected to be higher. NOTE: TEQS is strictly an EXPERIMENTAL_UNVALIDATED development index."
+            "An exploratory TEQS score below 60/100 indicates lower prototype sub-scores. "
+            "NOTE: TEQS is strictly an EXPERIMENTAL_UNVALIDATED equal-weight development index, not a validated "
+            "environmental quality, clinical safety, or performance prediction threshold."
         ),
     ),
 }
