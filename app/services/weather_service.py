@@ -204,13 +204,31 @@ class WeatherService:
             longitude=round(lon, 4),
         )
 
+        aq_availability = (
+            "AVAILABLE"
+            if (aqi_category is not None or pm2_5_val is not None)
+            else "UNAVAILABLE_UNCERTAIN"
+        )
+        pm25_label = (
+            "Estimated real-time PM2.5 concentration (µg/m³) — not official daily US EPA AQI"
+            if pm2_5_val is not None
+            else "Air-quality PM2.5 information unavailable (uncertain)"
+        )
+
         fresh_response = EnvironmentCurrentResponse(
             location=location_info,
             temperature_c=round(temp_c, 1),
             humidity_pct=round(humidity_pct, 1),
             openweather_aqi_category=aqi_category,
             openweather_aqi_label=aqi_label,
+            openweather_aqi_scale="OPENWEATHER_CATEGORICAL_1_5",
             pm2_5_ug_m3=round(pm2_5_val, 1) if pm2_5_val is not None else None,
+            pm2_5_concentration_unit="ug/m3",
+            pm2_5_averaging_period="INSTANTANEOUS_MODEL_ESTIMATE",
+            pm2_5_presentation_label=pm25_label,
+            us_epa_aqi_0_500=None,
+            us_epa_aqi_scale="US_EPA_AQI_0_500_NOT_COMPUTED_FROM_INSTANTANEOUS_PM25",
+            air_quality_availability=aq_availability,
             weather_description=weather_desc,
             observed_at_utc=observed_at_utc,
             source="OPENWEATHER",

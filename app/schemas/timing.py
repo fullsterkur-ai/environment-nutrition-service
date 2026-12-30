@@ -7,7 +7,7 @@ Component: Environmental Quality & Nutrition Timing Optimizer (TEQS)
 
 from enum import Enum
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class EnvironmentType(str, Enum):
@@ -15,6 +15,13 @@ class EnvironmentType(str, Enum):
     INDOOR_NON_AC = "INDOOR_NON_AC"
     SEMI_OUTDOOR = "SEMI_OUTDOOR"
     OUTDOOR = "OUTDOOR"
+
+
+class EnvironmentalDataSource(str, Enum):
+    OPENWEATHER = "OPENWEATHER"
+    SENSOR = "SENSOR"
+    MANUAL = "MANUAL"
+    NOT_SPECIFIED = "NOT_SPECIFIED"
 
 
 class PreWorkoutMealCategory(str, Enum):
@@ -52,11 +59,26 @@ class TimingEvaluationRequest(BaseModel):
         description="Training environment classification: INDOOR_AC, INDOOR_NON_AC, SEMI_OUTDOOR, OUTDOOR",
         examples=[EnvironmentType.INDOOR_NON_AC],
     )
-    environmental_data_source: Optional[str] = Field(
-        default="MANUAL",
-        description="Source of weather/environment data: OPENWEATHER, SENSOR, MANUAL, NOT_SPECIFIED",
-        examples=["OPENWEATHER"],
+    environmental_data_source: EnvironmentalDataSource = Field(
+        default=EnvironmentalDataSource.NOT_SPECIFIED,
+        description="Validated source of weather/environment data: OPENWEATHER, SENSOR, MANUAL, NOT_SPECIFIED",
+        examples=[EnvironmentalDataSource.OPENWEATHER],
     )
+    environmental_data_age_minutes: Optional[float] = Field(
+        default=None,
+        ge=0.0,
+        le=10080.0,
+        description="Optional age of environmental readings in minutes; values > 60 minutes are flagged as stale/uncertain",
+        examples=[10.0],
+    )
+
+    @field_validator("environmental_data_source", mode="before")
+    @classmethod
+    def _normalize_data_source(cls, v: Any) -> Any:
+        if v is None:
+            return EnvironmentalDataSource.NOT_SPECIFIED
+        return v
+
     sleep_hours: Optional[float] = Field(
         None,
         ge=0.0,

@@ -38,6 +38,7 @@ def test_teqs_three_scenarios_return_recorded_scores(body, expected):
     data = teqs(body)
     assert data["overall_teqs_score"] == expected
     assert data["model_status"] == "EXPERIMENTAL_UNVALIDATED"
+    assert "does NOT represent validated environmental quality" in data["research_disclaimer"]
 
 
 def test_teqs_score_is_the_equal_weighted_mean_of_six_subscores():
@@ -89,6 +90,12 @@ def test_teqs_explanations_match_the_subscores_that_were_returned():
     assert data["main_limiters"][0] == "air_quality"
 
 
+def test_teqs_warns_when_indoor_facility_is_given_openweather_outdoor_estimate():
+    data = teqs(dict(TEQS_B, environment_type="INDOOR_AC", environmental_data_source="OPENWEATHER"))
+    text = " ".join(data["short_explanations"])
+    assert "Provenance warning: temperature and humidity come from an outdoor OpenWeather estimate" in text
+
+
 def test_openweather_1_to_5_index_is_not_a_valid_epa_aqi_and_would_score_as_pristine():
     """Why the 1-5 OpenWeather index must never be passed in as air_quality_index."""
     for ow_index in (1.0, 3.0, 5.0):
@@ -122,13 +129,21 @@ def test_timing_guidance_changes_when_the_relevant_input_changes():
     assert timing(dict(TIMING_A, planned_duration_min=100.0))["applied_rules"] != base["applied_rules"]
     assert "RULE_MEAL_FASTED_OR_REMOTE" in timing(
         dict(TIMING_A, pre_workout_meal_timing_category="FASTED_OR_EMPTY"))["applied_rules"]
-    assert "RULE_RECOVERY_DEPRECATED" in timing(dict(TIMING_A, sleep_hours=5.0))["applied_rules"]
+    assert "RULE_RECOVERY_REDUCED" in timing(dict(TIMING_A, sleep_hours=5.0))["applied_rules"]
     assert "RULE_TEQS_CONSTRAINED" in timing(dict(TIMING_A, experimental_teqs_score=45.0))["applied_rules"]
 
 
 def test_timing_heat_rule_does_not_fire_inside_an_air_conditioned_gym():
-    rules = timing(dict(TIMING_A, temperature_c=36.0, humidity_pct=90.0))["applied_rules"]
+    res = timing(dict(TIMING_A, temperature_c=36.0, humidity_pct=90.0))
+    rules = res["applied_rules"]
     assert "RULE_ENV_HEAT_HUMIDITY" not in rules
+    assert res["validated_input_context"]["thermal_assessment_status"] == "INDOOR_AC_REPORTED_WARM_TEMPERATURE"
+
+
+def test_timing_high_humidity_alone_in_cool_conditions_does_not_fire_heat_rule():
+    for temp_c, hum_pct in [(15.0, 80.0), (18.0, 85.0)]:
+        res = timing(dict(TIMING_B, temperature_c=temp_c, humidity_pct=hum_pct))
+        assert "RULE_ENV_HEAT_HUMIDITY" not in res["applied_rules"]
 
 
 def test_short_session_advice_is_not_given_for_a_short_but_very_hard_session():

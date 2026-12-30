@@ -39,11 +39,39 @@ class EnvironmentCurrentResponse(BaseModel):
         description="Descriptive label for OpenWeather AQI category ('Good', 'Fair', 'Moderate', 'Poor', 'Very Poor')",
         examples=["Fair"],
     )
+    openweather_aqi_scale: str = Field(
+        default="OPENWEATHER_CATEGORICAL_1_5",
+        description="Explicit scale identifier for OpenWeather's native 1-5 air-quality index",
+    )
     pm2_5_ug_m3: Optional[float] = Field(
         None,
         ge=0.0,
-        description="Fine particulate matter (PM2.5) concentration in micrograms per cubic meter (ug/m3)",
+        description="Estimated real-time fine particulate matter (PM2.5) concentration in micrograms per cubic meter (ug/m3)",
         examples=[14.8],
+    )
+    pm2_5_concentration_unit: str = Field(
+        default="ug/m3",
+        description="Physical concentration unit for PM2.5",
+    )
+    pm2_5_averaging_period: str = Field(
+        default="INSTANTANEOUS_MODEL_ESTIMATE",
+        description="Averaging period of the OpenWeather PM2.5 reading (instantaneous estimate, NOT a 24-hour official EPA average)",
+    )
+    pm2_5_presentation_label: str = Field(
+        default="Estimated real-time PM2.5 concentration (µg/m³) — not official daily US EPA AQI",
+        description="User-facing provenance label for PM2.5 concentration",
+    )
+    us_epa_aqi_0_500: Optional[float] = Field(
+        default=None,
+        description="Official 24-hour US EPA AQI (0-500). Always None for single real-time OpenWeather lookups.",
+    )
+    us_epa_aqi_scale: str = Field(
+        default="US_EPA_AQI_0_500_NOT_COMPUTED_FROM_INSTANTANEOUS_PM25",
+        description="Explicit distinction between US EPA AQI (0-500, 24-h average) and OpenWeather instantaneous fields",
+    )
+    air_quality_availability: str = Field(
+        default="AVAILABLE",
+        description="Availability flag for air-quality data: AVAILABLE or UNAVAILABLE_UNCERTAIN",
     )
     weather_description: str = Field(
         ...,
@@ -81,10 +109,10 @@ class EnvironmentCurrentResponse(BaseModel):
     )
     aqi_compatibility_note: str = Field(
         default=(
-            "OpenWeather AQI uses a 1-5 categorical index. It must NOT be passed directly "
-            "into the exploratory TEQS baseline (which expects continuous US EPA AQI 0-500). "
-            "In a future calibration stage, continuous AQI should be derived from raw PM2.5/PM10 "
-            "concentrations using official EPA/WHO piecewise linear breakpoint formulas."
+            "OpenWeather AQI uses a 1-5 categorical index (1=Good to 5=Very Poor). It must NOT be passed directly "
+            "into the exploratory TEQS baseline (which expects US EPA AQI 0-500). "
+            "Reported PM2.5 is an estimated real-time concentration in ug/m3; an instantaneous PM2.5 value is NOT an "
+            "official daily US EPA AQI (which requires 24-hour averaging)."
         ),
-        description="AQI scale incompatibility warning and recommended calibration strategy",
+        description="AQI scale incompatibility warning and provenance distinction",
     )

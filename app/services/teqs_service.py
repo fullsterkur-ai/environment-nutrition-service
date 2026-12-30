@@ -13,6 +13,7 @@ from app.schemas.teqs import (
     EnvironmentalSubscores,
     ReadinessSubscores,
 )
+from app.schemas.timing import EnvironmentType, EnvironmentalDataSource
 
 
 class TEQSService:
@@ -31,42 +32,46 @@ class TEQSService:
 
         # Temperature explanation
         if at_baseline(req.temperature_c, 27.0):
-            explanations.append("Temperature is optimal at 27.0°C (thermal neutrality score: 100.0/100).")
+            explanations.append(
+                "Temperature is at the 27.0°C prototype reference (uncalibrated placeholder sub-score: 100.0/100)."
+            )
         else:
             explanations.append(
-                f"Temperature is {req.temperature_c:.1f}°C, deviating from 27.0°C baseline "
-                f"(thermal comfort sub-score: {subscores['temperature']:.1f}/100)."
+                f"Temperature is {req.temperature_c:.1f}°C, deviating from 27.0°C prototype baseline "
+                f"(uncalibrated thermal sub-score: {subscores['temperature']:.1f}/100)."
             )
 
         # Humidity explanation
         if at_baseline(req.humidity_pct, 60.0):
-            explanations.append("Relative humidity is optimal at 60.0% (sub-score: 100.0/100).")
+            explanations.append(
+                "Relative humidity is at the 60.0% prototype reference (uncalibrated placeholder sub-score: 100.0/100)."
+            )
         else:
             explanations.append(
-                f"Relative humidity is {req.humidity_pct:.1f}%, deviating from 60.0% baseline "
-                f"(humidity sub-score: {subscores['humidity']:.1f}/100)."
+                f"Relative humidity is {req.humidity_pct:.1f}%, deviating from 60.0% prototype baseline "
+                f"(uncalibrated humidity sub-score: {subscores['humidity']:.1f}/100)."
             )
 
         # Air quality explanation
         if req.air_quality_index <= 25.0:
             explanations.append(
-                f"Air quality is clean (AQI {req.air_quality_index:.0f} <= 25, sub-score: {subscores['air_quality']:.1f}/100)."
+                f"Air quality is within the <= 25 prototype reference (AQI {req.air_quality_index:.0f} <= 25, sub-score: {subscores['air_quality']:.1f}/100)."
             )
         else:
             explanations.append(
-                f"Air Quality Index of {req.air_quality_index:.0f} exceeds 25 clean-air threshold "
+                f"Air Quality Index of {req.air_quality_index:.0f} exceeds 25 prototype threshold "
                 f"(air quality sub-score: {subscores['air_quality']:.1f}/100)."
             )
 
         # Sleep duration explanation
         if req.sleep_hours >= 8.0:
             explanations.append(
-                f"Sleep duration of {req.sleep_hours:.1f}h meets/exceeds 8.0h reference standard "
+                f"Sleep duration of {req.sleep_hours:.1f}h meets/exceeds 8.0h prototype reference "
                 f"(sub-score: {subscores['sleep_duration']:.1f}/100)."
             )
         else:
             explanations.append(
-                f"Sleep duration of {req.sleep_hours:.1f}h is below 8.0h reference standard "
+                f"Sleep duration of {req.sleep_hours:.1f}h is below 8.0h prototype reference "
                 f"(sub-score: {subscores['sleep_duration']:.1f}/100)."
             )
 
@@ -82,14 +87,26 @@ class TEQSService:
             f"(sub-score: {subscores['mood_readiness']:.1f}/100)."
         )
 
+        # Provenance note if indoor environment uses outdoor OpenWeather estimate
+        if (
+            req.environment_type in (EnvironmentType.INDOOR_AC, EnvironmentType.INDOOR_NON_AC)
+            and req.environmental_data_source == EnvironmentalDataSource.OPENWEATHER
+        ):
+            explanations.append(
+                "Provenance warning: temperature and humidity come from an outdoor OpenWeather estimate and may not reflect indoor gym conditions."
+            )
+
         # Summary limiter note
         if limiters:
             explanations.insert(
                 0,
-                f"Primary factor constraints reducing overall score: {', '.join(limiters)}."
+                f"Primary factor constraints reducing overall score: {', '.join(limiters)}.",
             )
         else:
-            explanations.insert(0, "No limiting factor: every sub-score is at its 100/100 optimum.")
+            explanations.insert(
+                0,
+                "No limiting factor: every sub-score is at its 100/100 prototype reference.",
+            )
 
         return explanations
 
@@ -132,7 +149,8 @@ class TEQSService:
             short_explanations=short_explanations,
             model_status="EXPERIMENTAL_UNVALIDATED",
             research_disclaimer=(
-                "TEQS currently uses an exploratory, unvalidated development baseline. "
+                "TEQS currently uses an exploratory, unvalidated equal-weight development baseline. "
+                "It does NOT represent validated environmental quality, clinical safety, or athlete performance prediction. "
                 "Never use for real athlete clinical or load-management decisions without supervised calibration."
             ),
         )
