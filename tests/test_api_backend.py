@@ -260,6 +260,11 @@ class TestBackendAPI(unittest.TestCase):
             "short_explanations",
             "model_status",
             "research_disclaimer",
+            # EXPERIMENTAL TEQS V2 additive fields (component decomposition + caution flags).
+            "teqs_c",
+            "teqs_r",
+            "caution_flags",
+            "teqs_version",
         }
         self.assertEqual(set(teqs_data.keys()), expected_teqs_keys)
         self.assertEqual(teqs_data["overall_teqs_score"], 100.0)

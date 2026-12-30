@@ -4,7 +4,7 @@ app/schemas/teqs.py
 Pydantic schemas for TEQS baseline evaluation.
 """
 
-from typing import List, Dict
+from typing import List, Dict, Optional
 from pydantic import BaseModel, Field
 
 
@@ -95,4 +95,24 @@ class TEQSResponse(BaseModel):
     research_disclaimer: str = Field(
         default="TEQS currently uses an exploratory, unvalidated development baseline. Never use for real athlete clinical or load-management decisions without supervised calibration.",
         description="Mandatory scientific disclaimer",
+    )
+    # --- EXPERIMENTAL TEQS V2 (additive, uncalibrated) ---------------------------------
+    # Component decomposition that keeps the environmental and readiness domains separate so a
+    # strong domain cannot mask a limiting one. Uncalibrated development placeholders.
+    teqs_c: Optional[float] = Field(
+        default=None,
+        description="EXPERIMENTAL TEQS-C (Context/environmental) component score 0-100 — uncalibrated",
+    )
+    teqs_r: Optional[float] = Field(
+        default=None,
+        description="EXPERIMENTAL TEQS-R (Readiness) component score 0-100 — uncalibrated",
+    )
+    caution_flags: List[str] = Field(
+        default_factory=list,
+        description="EXPERIMENTAL masking/limiting caution flags from uncalibrated development thresholds",
+        examples=[["ENVIRONMENT_LIMITING", "MASKING_RISK"]],
+    )
+    teqs_version: str = Field(
+        default="v1-baseline",
+        description="TEQS scaffold version that produced the component scores / caution flags",
     )
