@@ -8,6 +8,7 @@ FullStrength.ai TEQS Component.
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Dict, Tuple
 import logging
+import math
 import httpx
 from fastapi import HTTPException, status
 
@@ -43,6 +44,23 @@ class WeatherService:
     def clear_cache(self) -> None:
         """Clear the in-memory cache (useful for testing)."""
         self._cache.clear()
+
+    @staticmethod
+    def _read_conditions(weather_data: dict) -> Tuple[float, float]:
+        """Temperature and humidity, or an error. A missing value must never become
+        0 °C or 0 %, because the nutrition plan would follow it."""
+        main = weather_data.get("main") or {}
+        try:
+            temperature, humidity = float(main["temp"]), float(main["humidity"])
+        except (KeyError, TypeError, ValueError):
+            temperature, humidity = math.nan, math.nan
+        # The plan accepts the same limits.
+        if not (-10 <= temperature <= 60 and 0 <= humidity <= 100):
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="OpenWeather returned no usable temperature or humidity.",
+            )
+        return temperature, humidity
 
     async def get_current_environment(
         self, city: str, country_code: Optional[str] = None
@@ -150,16 +168,10 @@ class WeatherService:
                 )
 
             weather_data = weather_resp.json()
-            main_block = weather_data.get("main", {})
-            temp_c = float(main_block.get("temp", 0.0))
-            humidity_pct = float(main_block.get("humidity", 0.0))
+            temp_c, humidity_pct = self._read_conditions(weather_data)
 
-            weather_desc_list = weather_data.get("weather", [])
-            weather_desc = (
-                weather_desc_list[0].get("description", "clear sky")
-                if weather_desc_list
-                else "clear sky"
-            )
+            weather_desc_list = weather_data.get("weather") or [{}]
+            weather_desc = weather_desc_list[0].get("description") or "unknown"
 
             # Observation timestamp
             dt_unix = weather_data.get("dt")
