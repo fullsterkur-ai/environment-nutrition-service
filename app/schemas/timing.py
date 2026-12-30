@@ -17,6 +17,13 @@ class EnvironmentType(str, Enum):
     OUTDOOR = "OUTDOOR"
 
 
+class EnvironmentalDataSource(str, Enum):
+    OPENWEATHER = "OPENWEATHER"
+    SENSOR = "SENSOR"
+    MANUAL = "MANUAL"
+    NOT_SPECIFIED = "NOT_SPECIFIED"
+
+
 class PreWorkoutMealCategory(str, Enum):
     FASTED_OR_EMPTY = "FASTED_OR_EMPTY"
     LESS_THAN_1_HOUR = "LESS_THAN_1_HOUR"
