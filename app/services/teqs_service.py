@@ -7,6 +7,7 @@ TEQS scoring service reusing the baseline calculation scaffold in teqs_baseline.
 import math
 from typing import List
 from app.services.teqs_baseline import TEQSInputs, calculate_development_teqs
+from app.services.teqs_v2 import evaluate_v2
 from app.schemas.teqs import (
     TEQSRequest,
     TEQSResponse,
@@ -124,6 +125,16 @@ class TEQSService:
             request, subscores, main_limiters
         )
 
+        # EXPERIMENTAL TEQS V2: component decomposition + caution flags (uncalibrated).
+        v2 = evaluate_v2(result["teqs"], subscores)
+        if v2["caution_flags"]:
+            short_explanations.append(
+                "EXPERIMENTAL V2 caution flags (uncalibrated): "
+                + ", ".join(v2["caution_flags"])
+                + f". TEQS-C {v2['teqs_c']:.0f}/100, TEQS-R {v2['teqs_r']:.0f}/100 kept separate "
+                "so one domain cannot mask the other."
+            )
+
         return TEQSResponse(
             overall_teqs_score=result["teqs"],
             environmental_subscores=env_subscores,
@@ -135,6 +146,10 @@ class TEQSService:
                 "TEQS currently uses an exploratory, unvalidated development baseline. "
                 "Never use for real athlete clinical or load-management decisions without supervised calibration."
             ),
+            teqs_c=v2["teqs_c"],
+            teqs_r=v2["teqs_r"],
+            caution_flags=v2["caution_flags"],
+            teqs_version=v2["teqs_version"],
         )
 
 
