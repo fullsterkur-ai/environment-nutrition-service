@@ -196,6 +196,19 @@ class TestEnvironmentAPI(unittest.TestCase):
         self.assertIsNone(data["openweather_aqi_label"])
         self.assertIsNone(data["pm2_5_ug_m3"])
 
+    @patch("httpx.AsyncClient.get", new_callable=AsyncMock)
+    def test_missing_or_impossible_values_are_an_error_not_zero_degrees(self, mock_get):
+        for main in ({}, {"temp": 30.0}, {"temp": None, "humidity": 70}, {"temp": 303.0, "humidity": 70},
+                     {"temp": 30.0, "humidity": 140}, {"temp": "nan", "humidity": 70}):
+            async def side_effect(url, *args, main=main, **kwargs):
+                if "geo/1.0/direct" in str(url):
+                    return MockHttpxResponse(200, [{"name": "Galle", "lat": 6.0, "lon": 80.2, "country": "LK"}])
+                return MockHttpxResponse(200, {"main": main})
+
+            mock_get.side_effect = side_effect
+            resp = self.client.get("/api/v1/environment/current?city=Galle")
+            self.assertEqual(resp.status_code, 502, main)
+
     def test_openweather_aqi_categories_mapping(self):
         """Verify the 1-5 categorical scale dictionary mapping."""
         self.assertEqual(OPENWEATHER_AQI_LABELS[1], "Good")
